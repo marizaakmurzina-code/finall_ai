@@ -1,0 +1,13 @@
+# Core app
+streamlit>=1.40
+chromadb>=1.0          # vector database; also ships the local ONNX all-MiniLM-L6-v2 embedder
+openai>=1.40           # client for any OpenAI-compatible API (OpenAI, OpenRouter, Groq, Ollama)
+pypdf>=4.0             # PDF text extraction
+python-dotenv>=1.0     # loads .env
+
+# Dev / evaluation
+pytest>=8.0
+reportlab>=4.0         # only needed to regenerate the sample lecture PDFs
+
+# Optional: multilingual embeddings for Russian/Kazakh lectures (pulls in PyTorch, ~1 GB)
+# sentence-transformers>=3.0
