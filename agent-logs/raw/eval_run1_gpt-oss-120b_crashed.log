@@ -1,0 +1,70 @@
+Indexed 19 chunks from 4 files
+[ 1] rank=1 rag=True base=True
+[ 2] rank=1 rag=True base=True
+[ 3] rank=2 rag=True base=True
+[ 4] rank=1 rag=True base=False
+[ 5] rank=1 rag=True base=False
+[ 6] rank=1 rag=True base=False
+[ 7] rank=1 rag=True base=True
+[ 8] rank=1 rag=True base=True
+[ 9] rank=1 rag=True base=True
+[10] rank=1 rag=True base=True
+[11] rank=1 rag=True base=True
+[12] rank=1 rag=True base=False
+[13] rank=1 rag=True base=False
+[14] rank=1 rag=True base=True
+[15] rank=1 rag=True base=True
+[16] rank=1 rag=True base=False
+[17] rank=1 rag=True base=False
+[18] rank=1 rag=True base=True
+[19] rank=1 rag=True base=True
+[20] rank=1 rag=True base=True
+[21] rank=1 rag=True base=True
+[22] rank=1 rag=True base=True
+[23] rank=1 rag=True base=True
+[24] rank=1 rag=True base=False
+  API error (RateLimitError: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[REDACTED]` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing); retrying in 10s
+  API error (RateLimitError: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[REDACTED]` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing); retrying in 20s
+  API error (RateLimitError: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[REDACTED]` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing); retrying in 40s
+Traceback (most recent call last):
+  File "/home/user/finall_ai/eval/run_eval.py", line 156, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/finall_ai/eval/run_eval.py", line 103, in main
+    verdict = call(llm.chat, prompts.JUDGE_SYSTEM, prompts.JUDGE_USER.format(
+        question=item.question, reference=item.reference, answer=ans))
+  File "/home/user/finall_ai/eval/run_eval.py", line 78, in call
+    out = with_retry(fn, *a)
+  File "/home/user/finall_ai/eval/run_eval.py", line 39, in with_retry
+    return fn(*args)
+  File "/home/user/finall_ai/study_assistant/llm.py", line 31, in chat
+    resp = self.client.chat.completions.create(
+        model=self.model,
+        temperature=self.temperature,
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+    )
+  File "/tmp/venv/lib/python3.13/site-packages/openai/_utils/_utils.py", line 298, in wrapper
+    return func(*args, **kwargs)
+  File "/tmp/venv/lib/python3.13/site-packages/openai/resources/chat/completions/completions.py", line 1611, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/chat/completions",
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<53 lines>...
+        stream_cls=Stream[ChatCompletionChunk],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/venv/lib/python3.13/site-packages/openai/_base_client.py", line 1640, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv/lib/python3.13/site-packages/openai/_base_client.py", line 1251, in request
+    result, response = self._request_with_retries(
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        cast_to, options, stream=stream, stream_cls=stream_cls, observation=observation
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/venv/lib/python3.13/site-packages/openai/_base_client.py", line 1399, in _request_with_retries
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_[REDACTED]` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing

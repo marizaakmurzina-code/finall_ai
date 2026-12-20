@@ -1,0 +1,59 @@
+Indexed 19 chunks from 4 files
+[ 1] rank=1 rag=True base=True
+[ 2] rank=1 rag=True base=True
+[ 3] rank=2 rag=True base=False
+[ 4] rank=1 rag=True base=False
+[ 5] rank=1 rag=True base=False
+[ 6] rank=1 rag=True base=False
+  API error (RateLimitError: Error code: 429 - Request too large for model `qwen/qwen3.8-27b` in organization `org_[REDACTED]` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1576. The request's expected output tokens exceed the enforced limit; reduce max_tokens (or the request's expected output) and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing); retrying in 10s
+[ 7] rank=1 rag=True base=True
+[ 8] rank=1 rag=True base=True
+[ 9] rank=1 rag=True base=True
+[10] rank=1 rag=True base=True
+[11] rank=1 rag=True base=True
+[12] rank=1 rag=True base=False
+[13] rank=1 rag=True base=False
+[14] rank=1 rag=True base=True
+[15] rank=1 rag=True base=True
+[16] rank=1 rag=True base=False
+[17] rank=1 rag=True base=False
+[18] rank=1 rag=True base=True
+[19] rank=1 rag=True base=True
+[20] rank=1 rag=True base=True
+[21] rank=1 rag=True base=True
+[22] rank=1 rag=True base=True
+[23] rank=1 rag=True base=False
+[24] rank=1 rag=True base=False
+[25] rank=1 rag=True base=True
+[26] rank=1 rag=True base=True
+[27] rank=1 rag=True base=False
+[28] rank=1 rag=True base=True
+[29] rank=1 rag=True base=False
+[30] rank=1 rag=True base=False
+# Evaluation run `full_onnx_20261215_0619`
+
+- Questions: 30 (13 course-specific, 17 general)
+- Embeddings: `onnx`, chunk size 800, overlap 150, top-k 4
+- LLM: `qwen/qwen3.8-27b`
+- Judge: `openai/gpt-oss-20b`
+
+## Retrieval (is the gold page among the retrieved chunks?)
+
+| Metric | All | Course-specific | General |
+|---|---|---|---|
+| hit@1 | 96.7% | 92.3% | 100.0% |
+| hit@4 | 100.0% | 100.0% | 100.0% |
+| MRR | 0.983 | | |
+
+## Answers: RAG vs no-RAG baseline (same LLM)
+
+| Metric | RAG | No-RAG baseline |
+|---|---|---|
+| Answer correctness (LLM judge), all | 100.0% | 56.7% |
+| Answer correctness, course | 100.0% | 7.7% |
+| Answer correctness, general | 100.0% | 94.1% |
+| Key-fact recall (string match) | 100.0% | 70.0% |
+| Answer cites the gold page | 100.0% | n/a |
+| Citation precision (cited chunks from gold page) | 100.0% | n/a |
+
+Saved /home/user/finall_ai/eval/results/full_onnx_20261215_0619.csv and .md
