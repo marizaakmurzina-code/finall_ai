@@ -22,7 +22,25 @@ lectures we wrote ourselves, not a real course. Kazakh is the weakest language (
 English questions about the Kazakh lecture only 3/6). OCR loses about half of the facts on a poor phone
 photo. Safari 17 shows a white page, so the README says to use Chrome or Firefox.
 
-- Final evaluation numbers (RAG 100% vs no-RAG 56.7% with the English model; 29/30 on English with the multilingual default; Russian 12/12; answer check 15/15 but with false alarms in live use; quizzes 37/37 correct keys but 17 of 20 returned). Which of these do we trust least, and why? What would make the tests harder?
+- Final evaluation numbers
+  | What | Result |
+|---|---|
+| RAG vs no RAG (English, ONNX model) | 100% vs 56.7%; course-specific questions 100% vs 7.7% |
+| English, multilingual default, top-k 8 | 29/30 (the miss: a refusal on "What is one epoch?") |
+| Russian questions about the Russian lecture | judge 11/12, by hand 12/12 |
+| Russian conceptual questions about English lectures | answers 10/12 with translation (before: gold page first 7/12) |
+| Answer check | 30/30 real answers passed, 15/15 wrong ones caught |
+| Quizzes | 17 of 20 questions returned, all 17 keys correct |
+
+**Which numbers we trust least.** RAG 100%: we wrote both the lectures and the questions, the whole corpus
+is about 15 pages, and with top-k 8 the model sees almost half a lecture. Answer check 15/15: we made up the
+wrong answers ourselves and they are easy to catch; on live questions the same check immediately gave two
+false alarms (W13). The old "cross-language 10/10" was simply not true (W17). To make the tests harder we
+would need a real 100–200 page course with tables and scans, questions written by someone who did not write
+the code, paraphrased questions with no words shared with the text, and questions whose answer needs two
+pages at once.
+
+
 
 ## Akmurzina Mariza – PDF processing, embeddings, ChromaDB, retrieval, sample corpus, evaluation
 My responsibility in this project was the processing of lecture materials, text chunking, embeddings, semantic search, and evaluation of retrieval quality.
@@ -56,12 +74,48 @@ The two Codex experiments described above were conducted on December 16 as addit
 - [Technical decisions and experiments](DECISIONS.md)
 
 ## Kim Ilana – Streamlit UI, LLM integration, RAG answers, quiz generation, testing, README/agent docs
-1. What I built and how it works.
-2. One decision I made and the alternative I rejected.
-3. How I used AI coding agents: a prompt that worked well, one that did not.
-4. A moment the agent was wrong or misleading, and how I noticed.
-5. What I learned about prompting for citations and JSON quizzes.
-6. What I would do differently / next.
+**1. What I built and how it works.** My part is everything that happens after retrieval. `rag.py` numbers
+the retrieved chunks `[1]…[n]` in the prompt and, after the answer, maps each number back to a file and
+page from the metadata. The model only writes the number, so it cannot invent a page, and citations to
+non-existent numbers are dropped (D6). `grounding.py` checks the finished answer: first the numbers in the
+answer are compared with the cited page, then one LLM call sees only that page and says whether the answer
+is supported (D13, D16). `quiz.py` asks the model for JSON, strips markdown fences, skips broken questions,
+shuffles the options itself and generates in batches of 3 questions (D8, D15, D17). `llm.py` works with any
+OpenAI-compatible API and retries on HTTP 429. There is also `summary.py` for lecture notes, `feedback.py`
+for reviewing quiz mistakes, and `app.py` with the interface. All 102 tests use a fake LLM and need no key.
+
+**2. A decision and the alternative I rejected.** Shuffle the answer options in code instead of asking the
+model to do it. When we read 20 quiz questions, the correct answer was second in 14 of 20. The automatic
+solver did not notice, because it answered correctly anyway. Asking in the prompt "put the correct answer
+in a random position" does not help: a model cannot be random. Five lines with `random.shuffle` solve it
+reliably and can be tested (D15).
+
+**3. How I used the AI agent.** It worked well when I gave the agent a concrete example: after the prompt
+"cite it as [n]" produced a literal letter n in the answer, we wrote "the number of that source in square
+brackets, for example [1] or [2][3]", and the same question immediately gave `[1]` →
+`lecture02_linear_models.pdf, p. 2` (W6). "Fix the 429 crash" worked badly: the agent fixed the crash and
+broke something else (point 4). I learned that after every change I should ask it to run not only the tests
+but also a real scenario.
+
+**4. When the agent was wrong.** To stop the crash on the API limit, the agent added `max_tokens=900` (W13).
+The tests passed. An hour later a 10-question quiz was cut off in the middle of the JSON with "LLM did not
+return JSON" (W14). Unit tests could not catch this, because the fake LLM always returns a short answer. We
+found it only when we generated a real quiz. We fixed it with batches of 3 questions and one retry per
+broken batch.
+
+**5. What I learned about prompting for citations and JSON quizzes.** The model reads the prompt literally,
+so one example is better than an explanation. Whatever is not specified, the model decides by itself: the
+quiz language was not specified, and for a Russian lecture one model wrote questions in English and another
+in Russian (W15). JSON is a good format for a quiz, where structure matters, but a bad one for lecture
+notes: there it broke in 4 of 9 cases, and we switched to `[p. N] point` lines (W22). And everything that
+code can check (citation numbers, answer index, shuffling) should be done in code, not requested from the
+model.
+
+**6. What I would do differently.** I would test on a real model earlier: the answer check passed 30/30 on
+its own evaluation and gave two false alarms on the first eight live questions (W13). I would measure the
+retry of a broken quiz batch on a real model, which we never had time for. And I would add "application"
+questions to the quiz, not only questions about remembering one sentence from the lecture.
+
 
 
 ## Questions to think about (pick a few)
@@ -75,3 +129,13 @@ that answered.
 answer from it with a correctly formatted citation: a citation shows where the model looked, not that the
 answer is right. Claims without numbers are checked by another LLM, which can also be wrong. Questions in
 another language depend on the translation. If the checking API is unavailable, the answer is still shown.
+
+**Was the agent faster?** Yes, a working MVP with tests and a retrieval evaluation was ready in one day,
+which we could not have done ourselves. But time was lost where the agent did not check its own work to the
+end: a 120-call run died at question 19 and saved nothing (W7), a script wiped a README section (W12), the
+429 fix broke quizzes (W14), and the model switch was checked only on retrieval (W10).
+
+**What did we check ourselves?** 20 quiz questions against the lectures (that is how we found the bias to
+option 2), five answers by hand, the "0,62" case, and a run on a second computer, which found the
+cross-language failure and three setup problems: Safari, `pip` installing into another Python, and the
+model cache in a temp folder.
