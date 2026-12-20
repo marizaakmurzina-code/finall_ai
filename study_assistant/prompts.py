@@ -34,7 +34,7 @@ Rules:
 - "answer" is the 0-based index of the correct option
 - "source" is the id of the excerpt the question is based on, e.g. "S2"
 - "explanation" is one sentence explaining why the answer is correct
-- write the questions, options and explanations in the same language as the excerpts
+- {language_rule}
 - every question must be about a different fact
 Return JSON of the form:
 {{"questions": [{{"question": "...", "options": ["...", "...", "...", "..."], "answer": 0, "source": "S1", "explanation": "..."}}]}}"""
@@ -85,10 +85,77 @@ Student answer: {answer}
 Grade:"""
 
 
-# Used only when the question and the lecture materials are in different languages.
+# Used only when some lecture files are in another language than the question.
 TRANSLATE_SYSTEM = (
-    "You translate a student's question so it can be used as a search query. "
-    "Translate the question into the language of the excerpt, using the usual textbook terms of "
-    "that language. Return only the translated question, nothing else."
+    "You translate a student's question so it can be used as a search query in lecture notes. "
+    "Translate it into each requested language, using the usual textbook terms of that language "
+    "(the excerpts show how the lectures write them). Return ONLY JSON: an object whose keys are the "
+    "requested language codes and whose values are the translated questions."
 )
-TRANSLATE_USER = "Excerpt from the materials:\n{excerpt}\n\nQuestion:\n{question}"
+TRANSLATE_USER = """Requested languages: {languages}
+{excerpts}
+
+Question:
+{question}
+
+JSON:"""
+
+
+SUMMARY_SYSTEM = (
+    "You write study notes (a konspekt) of a university lecture for a student preparing for an exam. "
+    "Use ONLY the given lecture pages, never your own knowledge. Follow the output format exactly, "
+    "no other text."
+)
+
+# Plain lines, not JSON: in our first evaluation 4 of 9 JSON replies were broken (quotes inside the text).
+SUMMARY_USER = """Lecture file: {source}
+Pages (each starts with its page marker):
+{context}
+
+Write 5 to 8 short study-note points that cover the most important content of these pages:
+definitions, how methods work, and course-specific details (lab numbers, settings, results, grading,
+deadlines). Copy numbers exactly as they are written. Every point must start with the page(s) it comes from.
+{language_rule}
+Output format, nothing else:
+TITLE: short lecture title
+[p. 1] first point
+[p. 1, 2] second point"""
+
+SUMMARY_CHECK_SYSTEM = (
+    "You are a strict fact checker. You get lecture pages and numbered statements written from them. "
+    "For every statement decide if everything it says is stated on the pages (a translation into another "
+    "language is fine; your own knowledge does not count). Reply with one line per statement: "
+    "the number, a space and SUPPORTED or UNSUPPORTED."
+)
+
+SUMMARY_CHECK_USER = """Pages:
+{context}
+
+Statements:
+{statements}
+
+Verdicts:"""
+
+FEEDBACK_SYSTEM = (
+    "You are a tutor. A student answered practice questions wrongly. For each mistake explain, using ONLY "
+    "the given source page, why the student's option is wrong and why the correct option is right, and "
+    "say what exactly to re-read. Be short: 1-2 sentences for 'why', 1 sentence for 'review'. "
+    "Return ONLY valid JSON, no markdown fences."
+)
+
+FEEDBACK_USER = """{mistakes}
+
+{language_rule} Inside the texts never use the double quote character; use « » or ' instead.
+Return JSON of the form:
+{{"items": [{{"n": <question number>, "why": "...", "review": "..."}}]}}"""
+
+FEEDBACK_CHECK_SYSTEM = (
+    "You check a tutor's explanations of a student's mistakes. For every numbered item decide: GOOD if the "
+    "explanation agrees with the correct option, does not defend the student's wrong option, and says "
+    "nothing that contradicts or goes beyond the source page; otherwise BAD. Reply with one line per item: "
+    "the number, a space and GOOD or BAD."
+)
+
+FEEDBACK_CHECK_USER = """{items}
+
+Verdicts:"""

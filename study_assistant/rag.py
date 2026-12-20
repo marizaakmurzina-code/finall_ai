@@ -1,6 +1,7 @@
 """Retrieval-augmented question answering with (file, page) citations."""
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,11 +49,39 @@ def extract_citations(text: str, chunks: list[RetrievedChunk]) -> list[Retrieved
     return cited
 
 
-def _script(text: str) -> str:
-    """"cyrillic" or "latin", by which letters are in the majority."""
+_KAZAKH_LETTERS = set("әғқңөұүһіӘҒҚҢӨҰҮҺІ")
+LANGUAGE_NAMES = {"en": "English", "ru": "Russian", "kk": "Kazakh"}
+
+
+def detect_language(text: str) -> str:
+    """"en", "ru" or "kk" by the letters used. Kazakh is written in Cyrillic too, so it is told
+    from Russian by its own letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і), which Russian never uses."""
     cyr = sum(1 for ch in text if "\u0400" <= ch <= "\u04ff")
     lat = sum(1 for ch in text if ch.isascii() and ch.isalpha())
-    return "cyrillic" if cyr > lat else "latin"
+    if cyr <= lat:
+        return "en"
+    kk = sum(1 for ch in text if ch in _KAZAKH_LETTERS)
+    return "kk" if kk >= max(1, 0.02 * cyr) else "ru"
+
+
+def _script(text: str) -> str:
+    """"cyrillic" or "latin", by which letters are in the majority."""
+    return "latin" if detect_language(text) == "en" else "cyrillic"
+
+
+def parse_translations(raw: str, targets: list[str]) -> dict[str, str]:
+    """The translator returns JSON {"en": "...", "ru": "..."}; with one target plain text is accepted."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip())
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if match:
+        try:
+            data = json.loads(match.group(0))
+            return {lang: str(data[lang]).strip() for lang in targets if str(data.get(lang, "")).strip()}
+        except (json.JSONDecodeError, AttributeError):
+            pass
+    if len(targets) == 1 and text and "{" not in text:
+        return {targets[0]: text}
+    return {}
 
 
 class StudyAssistant:
@@ -60,7 +89,10 @@ class StudyAssistant:
         self.store = store
         self.llm = llm
         self.settings = settings
-        self._translations: dict[str, str] = {}
+        self.translator: LLM | None = None  # another model for translations (used by the evaluation to save quota)
+        self._translations: dict[str, dict[str, str]] = {}  # question -> {language: translation}
+        self._source_languages: dict[str, str] = {}  # file -> main language of its text
+        self.last_ingest: dict = {}  # OCR report of the last PDF: {"ocr_pages": [...], "ocr_error": ...}
 
     # ---- ingestion -----------------------------------------------------
     def ingest_pages(self, pages: list[Page]) -> int:
@@ -68,55 +100,87 @@ class StudyAssistant:
             return 0
         for source in {p.source for p in pages}:
             self.store.delete_source(source)  # re-uploading a file replaces it
+            self._source_languages.pop(source, None)
         chunks = chunk_pages(pages, self.settings.chunk_size, self.settings.chunk_overlap)
         return self.store.add_chunks(chunks)
+
+    def _load_pdf(self, file, name: str | None = None) -> list[Page]:
+        self.last_ingest = {}
+        return load_pdf(file, source_name=name, ocr=self.settings.ocr, ocr_langs=self.settings.ocr_langs,
+                        report=self.last_ingest)
 
     def ingest_file(self, path: str | Path) -> int:
         path = Path(path)
         if path.suffix.lower() == ".pdf":
-            return self.ingest_pages(load_pdf(path))
+            return self.ingest_pages(self._load_pdf(path))
         return self.ingest_pages(load_text(path.read_text(encoding="utf-8"), path.name))
 
     def ingest_bytes(self, data: bytes, name: str) -> int:
         if name.lower().endswith(".pdf"):
-            return self.ingest_pages(load_pdf(data, source_name=name))
+            return self.ingest_pages(self._load_pdf(data, name))
         return self.ingest_pages(load_text(data.decode("utf-8", errors="ignore"), name))
 
     # ---- QA ------------------------------------------------------------
+    def source_language(self, source: str) -> str:
+        if source not in self._source_languages:
+            chunks = self.store.get_source_chunks(source)
+            langs = [detect_language(c.text) for c in chunks]
+            self._source_languages[source] = max(set(langs), key=langs.count) if langs else "en"
+        return self._source_languages[source]
+
+    def material_languages(self, source: str | None = None) -> set[str]:
+        """Languages of the files in scope (one file, or all indexed files)."""
+        return {self.source_language(s) for s in ([source] if source else self.store.sources())}
+
+    def translate(self, question: str, targets: list[str], hits: list[RetrievedChunk]) -> dict[str, str]:
+        """One LLM call translates the question into every language in `targets` (cached)."""
+        cached = self._translations.get(question, {})
+        missing = [t for t in targets if t not in cached]
+        if missing:
+            excerpts = []
+            for lang in missing:  # a short excerpt per language shows the model the terms the lectures use
+                sample = next((h for h in hits if detect_language(h.text) == lang), None)
+                if sample:
+                    excerpts.append(f"{LANGUAGE_NAMES[lang]} excerpt: {sample.text[:200]}")
+            raw = (self.translator or self.llm).chat(prompts.TRANSLATE_SYSTEM, prompts.TRANSLATE_USER.format(
+                languages=", ".join(f'"{t}" ({LANGUAGE_NAMES[t]})' for t in missing),
+                excerpts="\n".join(excerpts) or "(none)", question=question))
+            cached = {**cached, **parse_translations(raw, missing)}
+            self._translations[question] = cached
+        return {t: cached[t] for t in targets if cached.get(t) and cached[t] != question}
+
     def search(self, question: str, k: int | None = None, source: str | None = None) -> list[RetrievedChunk]:
         """Top-k candidates, before the relevance threshold.
 
-        If the question and the materials are written in different scripts (a Russian question
-        about English slides or the other way round), the question is also translated into the
-        language of the materials and both searches are merged. Measured in DECISIONS.md D18: the
-        multilingual embedding model alone is weak on such conceptual questions."""
+        If some of the files in scope are in another language than the question (a Russian question
+        about English slides, a Kazakh question when Russian and English lectures are indexed, ...),
+        the question is translated into those languages with one LLM call, every version is searched,
+        and each chunk is ranked by its distance to the version of the question in the chunk's own
+        language. Measured in DECISIONS.md D18 and D19: the multilingual embedding model alone is weak
+        across languages, and very weak for Kazakh."""
         k = k or self.settings.top_k
         hits = self.store.search(question, k, source=source)
         if self.llm is None or self.settings.query_translation != "auto" or not hits:
             return hits
-        other = [h for h in hits[:3] if _script(h.text) != _script(question)]
-        if len(other) < 2:  # most of the best matches are already in the question's language
+        qlang = detect_language(question)
+        targets = sorted(self.material_languages(source) - {qlang})
+        if not targets:
             return hits
-        translated = self._translations.get(question)
-        if translated is None:
-            try:
-                translated = self.llm.chat(
-                    prompts.TRANSLATE_SYSTEM,
-                    prompts.TRANSLATE_USER.format(excerpt=other[0].text[:200], question=question),
-                ).strip()
-            except Exception:  # translation is an extra; an API error must not break the search
-                return hits
-            self._translations[question] = translated
-        if not translated or translated == question:
+        try:
+            translations = self.translate(question, targets, hits)
+        except Exception:  # translation is an extra; an API error must not break the search
+            return hits
+        if not translations:
             return hits
         # A match between a query and a chunk in the same language is far more reliable than a
-        # cross-language match (measured), so same-language matches of either query go first,
+        # cross-language match (measured), so same-language matches of any version go first,
         # best first; cross-language matches only fill the remaining places.
         ranked: dict[tuple, tuple[bool, RetrievedChunk]] = {}
-        for query in (question, translated):
-            for h in hits if query is question else self.store.search(translated, k, source=source):
+        for lang, query in [(qlang, question)] + list(translations.items()):
+            results = hits if query is question else self.store.search(query, k, source=source)
+            for h in results:
                 key = (h.source, h.page, h.text)
-                cross = _script(query) != _script(h.text)
+                cross = detect_language(h.text) != lang
                 old = ranked.get(key)
                 if old is None or (cross, h.distance) < (old[0], old[1].distance):
                     ranked[key] = (cross, h)

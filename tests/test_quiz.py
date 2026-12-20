@@ -110,3 +110,30 @@ def test_quiz_prompt_asks_for_the_language_of_the_excerpts(assistant):
     llm = FakeLLM(json.dumps({"questions": [_q(source="S1")]}))
     generate_quiz(assistant.store, llm, n=1, topic="gradient descent")
     assert "same language as the excerpts" in llm.calls[0][1]
+
+
+def test_quiz_topic_uses_the_given_search(assistant):
+    seen = []
+
+    def search(query, k=None, source=None):
+        seen.append(query)
+        return assistant.store.search("gradient descent learning rate", k=k, source=source)
+
+    llm = FakeLLM(json.dumps({"questions": [_q(source="S1")]}))
+    quiz = generate_quiz(assistant.store, llm, n=1, topic="градиентный спуск", search=search)
+    assert seen[0] == "градиентный спуск" and quiz[0].source.startswith("lecture02")
+
+
+def test_quiz_language_option(assistant):
+    llm = FakeLLM(json.dumps({"questions": [_q(source="S1")]}))
+    generate_quiz(assistant.store, llm, n=1, topic="gradient descent", language="Kazakh")
+    assert "in Kazakh" in llm.calls[0][1]
+    generate_quiz(assistant.store, llm, n=1, topic="gradient descent")
+    assert "same language as the excerpts" in llm.calls[1][1]
+
+
+def test_topic_quiz_uses_only_the_best_matching_file(assistant):
+    from study_assistant.quiz import select_chunks
+
+    chunks = select_chunks(assistant.store, None, "learning rate gradient descent Lab 2", k=6)
+    assert chunks and {c.source for c in chunks} == {chunks[0].source}

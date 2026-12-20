@@ -2,7 +2,8 @@
 
 ## Project
 AI Study Assistant: Streamlit app, RAG over uploaded lecture PDFs with (file, page) citations, plus
-multiple-choice quiz generation. Python package in `study_assistant/`, UI in `app.py`.
+multiple-choice quiz generation with mistake review, lecture notes, OCR for scanned pages, English /
+Russian / Kazakh. Python package in `study_assistant/`, UI in `app.py`.
 
 ## Commands
 - Install: `pip install -r requirements.txt`
@@ -12,6 +13,9 @@ multiple-choice quiz generation. Python package in `study_assistant/`, UI in `ap
 - Full eval (needs key): `python eval/run_eval.py --judge-model <other model> --sleep 8`
 - Answer-check eval: `python eval/run_grounding_eval.py --answers eval/results/<full run>.csv --embedding onnx`
 - Quiz eval: `python eval/run_quiz_eval.py --solver-model <other model>`
+- Newer evals: `eval/run_quiz_topic_eval.py`, `run_ocr_eval.py` (no key, needs Tesseract), `run_summary_eval.py`,
+  `run_feedback_eval.py`
+- Regenerate scanned samples: `python scripts/make_scanned_samples.py`
 - All eval commands with the exact options we used are in README → Evaluation
 - Regenerate sample PDFs: `python scripts/make_sample_corpus.py` (then update `eval/questions.jsonl` if page content moved)
 
@@ -30,11 +34,14 @@ multiple-choice quiz generation. Python package in `study_assistant/`, UI in `ap
   quiz through the pipeline with a real LLM before reporting it as done: unit tests use a fake LLM and missed
   several bugs (DECISIONS W6, W13–W15).
 - Add or update a pytest test for every behaviour change. Tests must not call real APIs.
+- Free Groq quota is 100 requests per day per model: plan evaluation runs (count the calls first), reuse
+  translation caches (`--translation-cache`), and use a different model for judging/checking.
 - Keep functions small and typed; no new heavy dependencies (e.g. PyTorch, LangChain) without a note in
   `DECISIONS.md`.
 - After an important agent session, export it into `agent-logs/` (see `agent-logs/README.md`).
 
 ## Layout
 `config.py` settings · `pdf_loader.py` PDF→pages · `chunking.py` pages→chunks · `embeddings.py` ·
-`vector_store.py` Chroma wrapper · `llm.py` · `prompts.py` · `rag.py` QA with citations · `grounding.py` answer check · `quiz.py` ·
+`vector_store.py` Chroma wrapper · `llm.py` · `prompts.py` · `rag.py` QA with citations and translation across
+languages · `grounding.py` answer check · `quiz.py` · `feedback.py` quiz mistakes · `summary.py` lecture notes ·
 `evaluation.py` metrics · `eval/run_eval.py` CLI.

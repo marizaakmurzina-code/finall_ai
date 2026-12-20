@@ -5,6 +5,7 @@ import json
 import random
 import re
 from dataclasses import dataclass
+from typing import Callable
 
 from . import prompts
 from .llm import LLM
@@ -71,14 +72,26 @@ class NoRelevantMaterial(QuizParseError):
     pass
 
 
+Search = Callable[..., list[RetrievedChunk]]
+
+
 def select_chunks(store: VectorStore, source: str | None, topic: str | None, k: int = 6,
-                  seed: int | None = None, max_distance: float | None = None) -> list[RetrievedChunk]:
+                  seed: int | None = None, max_distance: float | None = None,
+                  search: Search | None = None) -> list[RetrievedChunk]:
     """Topic given -> semantic search (only chunks within `max_distance`, so that a topic that is not
     in the lectures does not silently produce a quiz about something else); otherwise a random
-    spread over the document(s)."""
+    spread over the document(s). With a topic and no file chosen, only the file of the best match is used.
+    `search` is StudyAssistant.search in the app, so a topic written in another language than the lecture
+    is translated like a question (DECISIONS.md D21)."""
     if topic:
-        hits = store.search(topic, k=k, source=source)
-        return [h for h in hits if max_distance is None or h.distance <= max_distance]
+        find = search or store.search
+        hits = [h for h in find(topic, k=k, source=source) if max_distance is None or h.distance <= max_distance]
+        if source is None and hits and any(h.source != hits[0].source for h in hits):
+            # the quiz comes from the one file that matches the topic best: across all files, loosely
+            # related excerpts of other lectures got in (measured, DECISIONS.md D21)
+            best = hits[0].source
+            hits = [h for h in find(topic, k=k, source=best) if max_distance is None or h.distance <= max_distance]
+        return hits
     rng = random.Random(seed)
     sources = [source] if source else store.sources()
     pool = [c for s in sources for c in store.get_source_chunks(s)]
@@ -98,8 +111,11 @@ def _batches(chunks: list[RetrievedChunk], n: int) -> list[tuple[list[RetrievedC
 
 def generate_quiz(store: VectorStore, llm: LLM, n: int = 5, source: str | None = None,
                   topic: str | None = None, seed: int | None = None,
-                  max_distance: float | None = None) -> list[QuizQuestion]:
-    chunks = select_chunks(store, source, topic, k=max(n, 4), seed=seed, max_distance=max_distance)
+                  max_distance: float | None = None, search: Search | None = None,
+                  language: str | None = None) -> list[QuizQuestion]:
+    """`language`: None = the language of the lecture excerpts, otherwise e.g. "Russian"."""
+    chunks = select_chunks(store, source, topic, k=max(n, 4), seed=seed, max_distance=max_distance,
+                           search=search)
     if not chunks:
         if topic and store.count():
             raise NoRelevantMaterial(f"Nothing about \"{topic}\" was found in your materials. "
@@ -112,7 +128,9 @@ def generate_quiz(store: VectorStore, llm: LLM, n: int = 5, source: str | None =
         context = "\n\n".join(f"S{i} ({c.citation}):\n{c.text}" for i, c in enumerate(group, start=1))
         batch = None
         for _attempt in range(2):  # models sometimes return broken JSON: ask once more, then give up
-            raw = llm.chat(prompts.QUIZ_SYSTEM, prompts.QUIZ_USER.format(context=context, n=size))
+            lang_rule = (f"write the questions, options and explanations in {language}" if language else
+                         "write the questions, options and explanations in the same language as the excerpts")
+            raw = llm.chat(prompts.QUIZ_SYSTEM, prompts.QUIZ_USER.format(context=context, n=size, language_rule=lang_rule))
             try:
                 batch = parse_quiz(raw, group)[:size]
                 break

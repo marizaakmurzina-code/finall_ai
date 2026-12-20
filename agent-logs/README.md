@@ -13,11 +13,12 @@ important prompts, what the agent did, and what we changed or rejected.
 | [2026-12-16_06_claude-code_live-answers-grounding.md](2026-12-16_06_claude-code_live-answers-grounding.md) | Claude Code | LLM client, answers, answer check: eight live questions, a 429 crash, two false alarms of the check, two rounds of fixes, re-measurement (W13) |
 | [2026-12-16_07_claude-code_live-quiz.md](2026-12-16_07_claude-code_live-quiz.md) | Claude Code | Quiz generation live: wrong language, off-topic quiz, truncated 10-question quiz, fixes, repeated quiz evaluation (W14–W16) |
 | [2026-12-16_08_claude-code_mac-run-cross-language.md](2026-12-16_08_claude-code_mac-run-cross-language.md) | Claude Code | First run on another computer: Safari, pip, model cache; Russian questions about English lectures fail, our 100% was a biased test set; question translation, three versions, measurements (W17, D18) |
+| [2026-12-18_09_claude-code_stretch-goals-languages.md](2026-12-18_09_claude-code_stretch-goals-languages.md) | Claude Code | Stretch goals and untested languages: Kazakh lecture and 35 questions measured before coding, translation into every language in scope, quiz topics, OCR, lecture notes, quiz feedback; JSON and token-limit failures found by the evaluations (W18–W23) |
 | [raw/](raw) | – | Unedited console logs of the three evaluation runs (keys and organisation id redacted) |
 | _add yours_ | | |
 
-**About the format.** The files above are transcripts of two working days with Claude Code, cut into stages. Sessions 6 and 7
-are about the LLM / answers / quiz modules; they were run by the agent at a teammate's request, not by the
+**About the format.** The files above are transcripts of three working days with Claude Code, cut into stages. Sessions 6, 7 and 9
+are about the LLM / answers / quiz modules (9 also about PDF loading and evaluation); they were run by the agent at a teammate's request, not by the
 module owner, and say so at the top. Session 8 has no prompt from a person: it starts from a report of running the app on another computer. The cloud session had no export file, so the agent wrote the transcripts out itself: our prompts are
 verbatim, commands and outputs are the real ones, long outputs are shortened and marked `[...]`. API keys are
 replaced by `[REDACTED]`.
