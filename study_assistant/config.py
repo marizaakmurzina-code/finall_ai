@@ -78,6 +78,9 @@ class Settings:
     # "auto" = if the question and the materials are in different languages, one extra LLM call
     # translates the question before searching; "off" = never
     query_translation: str = field(default_factory=lambda: os.getenv("QUERY_TRANSLATION", "auto").lower())
+    # "auto" = pages without a text layer (scans) are read with Tesseract OCR; "off" = never
+    ocr: str = field(default_factory=lambda: os.getenv("OCR", "auto").lower())
+    ocr_langs: str = field(default_factory=lambda: os.getenv("OCR_LANGS", "rus+kaz+eng"))
 
 
 def get_settings() -> Settings:

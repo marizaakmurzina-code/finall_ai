@@ -21,6 +21,8 @@ A local web app where a student uploads lecture PDFs, asks questions answered fr
 
 **Stretch (only if time is left)**: lecture summaries, study recommendations based on wrong quiz answers,
 OCR for scanned PDFs.
+*Update 18 Dec: all three were done on the last day, together with a Kazakh lecture and tests of every
+direction between English, Russian and Kazakh; results in README, Evaluation 7–11, decisions D19–D23.*
 
 **Out of scope**: user accounts, cloud deployment, fine-tuning.
 
@@ -63,6 +65,8 @@ Key choices (details in DECISIONS.md):
 | 6 | Tests for all modules (pytest) | Ilana |
 | 7 | README, AGENTS/CLAUDE, agent-logs | Ilana |
 | 8 | DECISIONS, REFLECTION, presentation | both |
+| 9 (18 Dec) | OCR, Kazakh lecture and question sets, new evaluation scripts | Mariza |
+| 10 (18 Dec) | Lecture notes, quiz feedback, search across languages, UI, tests | Ilana |
 
 ## Definition of done
 

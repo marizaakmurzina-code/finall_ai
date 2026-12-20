@@ -5,6 +5,8 @@ fastembed>=0.5         # default embedder: multilingual MiniLM through ONNX Runt
 openai>=1.40           # client for any OpenAI-compatible API (OpenAI, OpenRouter, Groq, Ollama)
 pypdf>=4.0             # PDF text extraction
 python-dotenv>=1.0     # loads .env
+pypdfium2>=4.0         # renders scanned PDF pages to images for OCR
+pytesseract>=0.3.10    # OCR; needs the Tesseract program (README, Setup step 4); optional
 
 # Dev / evaluation
 pytest>=8.0
