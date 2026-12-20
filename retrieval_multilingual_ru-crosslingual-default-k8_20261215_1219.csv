@@ -1,0 +1,11 @@
+id,type,question,gold,hit@1,hit@8,mrr,top1,context_has_keyfacts
+203,course,Какое разбиение на обучающую и тестовую выборки и какой random_state используются в лабораторных этого курса?,lecture01_intro_ml.pdf p.2,True,True,1.0,"lecture01_intro_ml.pdf, p. 2",True
+204,course,Сколько процентов итоговой оценки составляет финальный проект?,lecture01_intro_ml.pdf p.3,True,True,1.0,"lecture01_intro_ml.pdf, p. 3",True
+205,course,Когда и где проходят консультации (office hours)?,lecture01_intro_ml.pdf p.3,True,True,1.0,"lecture01_intro_ml.pdf, p. 3",True
+211,general,"Что произойдёт, если скорость обучения в градиентном спуске слишком большая?",lecture02_linear_models.pdf p.2,True,True,1.0,"lecture02_linear_models.pdf, p. 2",True
+212,course,Какая скорость обучения и сколько итераций использовались в лабораторной работе 2?,lecture02_linear_models.pdf p.2,False,True,0.3333333333333333,"lecture04_neural_networks.pdf, p. 2",True
+216,course,Какой точности достиг Student Pass Predictor и сколько записей в данных?,lecture02_linear_models.pdf p.3,True,True,1.0,"lecture02_linear_models.pdf, p. 3",True
+219,general,Какой вид регуляризации может обнулять веса?,lecture03_model_evaluation.pdf p.1,True,True,1.0,"lecture03_model_evaluation.pdf, p. 1",True
+220,general,Как вычисляется полнота (recall)?,lecture03_model_evaluation.pdf p.2,True,True,1.0,"lecture03_model_evaluation.pdf, p. 2",True
+226,general,Какая функция активации используется по умолчанию в скрытых слоях?,lecture04_neural_networks.pdf p.1,True,True,1.0,"lecture04_neural_networks.pdf, p. 1",True
+229,course,Какой dropout и какое терпение ранней остановки были в лабораторной работе 5?,lecture04_neural_networks.pdf p.3,True,True,1.0,"lecture04_neural_networks.pdf, p. 3",True

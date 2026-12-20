@@ -1,0 +1,46 @@
+set,kind,qid,answer,status,unsupported_numbers,caught_by,llm_verdict
+positive,real_answer,1,"The three main types of machine learning are supervised learning, unsupervised learning, and reinforcement learning [1][2].",supported,,,SUPPORTED
+positive,real_answer,2,"In supervised learning, the task is called regression when the label is a continuous number, such as a house price [1]. Conversely, when the label is a category, such as spam or not spam, the task is called classification [1].",supported,,,SUPPORTED
+positive,real_answer,3,"In all labs of this course, an 80/20 train/test split is used [2]. The random_state is set to 42 to ensure every student gets the same split [2].",supported,,,SUPPORTED
+positive,real_answer,4,The final project counts for 40% of the final grade [1].,supported,,,SUPPORTED
+positive,real_answer,5,Office hours are held every Tuesday from 15:00 to 16:30 in room 412 [1].,supported,,,SUPPORTED
+positive,real_answer,6,A lab submitted late loses 10% of its points for each day of delay [1]. Submissions that are more than 3 days late are not accepted [1].,supported,,,SUPPORTED
+positive,real_answer,7,"The test set must be used only once at the very end to prevent information about it from leaking into model choices [1]. If this information leaks, the final score becomes too optimistic [1].",supported,,,SUPPORTED
+positive,real_answer,8,Linear regression minimises the mean squared error (MSE) [1].,supported,,,SUPPORTED
+positive,real_answer,9,The normal equation becomes slow with many features because inverting the matrix X^T X costs roughly cubic time in the number of features [1].,supported,,,SUPPORTED
+positive,real_answer,10,An R squared of 0 means the model is no better than always predicting the mean [1].,supported,,,SUPPORTED
+positive,real_answer,11,"If the learning rate is too large, the loss can oscillate or even diverge [1].",supported,,,SUPPORTED
+positive,real_answer,12,"In Lab 2, linear regression was trained using a learning rate of 0.01 [1]. The training process ran for a total of 500 iterations [1].",supported,,,SUPPORTED
+positive,real_answer,13,The final training MSE in Lab 2 was 3.2 [1][4].,supported,,,SUPPORTED
+positive,real_answer,14,Features were standardised first because gradient descent converges much faster when features are on a similar scale [1].,supported,,,SUPPORTED
+positive,real_answer,15,Logistic regression uses the sigmoid function to map the linear combination of features to a probability between 0 and 1 [1].,supported,,,SUPPORTED
+positive,real_answer,16,"The Student Pass Predictor reached 84% accuracy on the test set [1]. It used 1,200 anonymised student records [1].",supported,,,SUPPORTED
+positive,real_answer,17,Attendance rate had the largest positive coefficient in the Student Pass Predictor [1].,supported,,,SUPPORTED
+positive,real_answer,18,"A model underfits when it is too simple to capture the pattern in the data, resulting in high training and test errors [1]. Conversely, a model overfits when it memorises noise in the training data, leading to low training error but much higher test error [1]. This trade-off is described by the bias-variance decomposition, where high bias corresponds to underfitting and high variance corresponds to overfitting [1].",supported,,,SUPPORTED
+positive,real_answer,19,"L1 regularisation, also known as lasso, can set some weights exactly to zero [1]. This property allows it to perform feature selection [1].",supported,,,SUPPORTED
+positive,real_answer,20,Recall is calculated as the share of real positives that the model finds [1]. The formula for recall is TP / (TP + FN) [1].,supported,,,SUPPORTED
+positive,real_answer,21,"In the worked example, the precision is calculated as 40 / 50, which equals 0.80 [1]. The recall is calculated as 40 / 60, resulting in 0.67 [1]. The F1 score is the harmonic mean of these two values, which is approximately 0.73 [1].",supported,,,SUPPORTED
+positive,real_answer,22,"In medical screening, recall is usually more important because missing a sick patient is worse than a false alarm [1].",supported,,,SUPPORTED
+positive,real_answer,23,The course uses k = 5 for cross-validation by default [1].,supported,,,SUPPORTED
+positive,real_answer,24,The majority-class baseline scores 68% on the Student Pass Predictor data [1].,supported,,,SUPPORTED
+positive,real_answer,25,"A single perceptron computes a weighted sum of its inputs and applies a step function [1]. This architecture allows it to separate classes only with a straight line [1]. Because the XOR function requires a non-linear boundary for separation, a single perceptron cannot learn it [1].",supported,,,SUPPORTED
+positive,real_answer,26,ReLU is the default choice for hidden layers [2].,supported,,,SUPPORTED
+positive,real_answer,27,"In Lab 5, the MLP was trained on the MNIST handwritten digits dataset [1]. The architecture consisted of two hidden layers containing 128 and 64 neurons, respectively [1]. It utilized ReLU activations, the Adam optimiser, and a batch size of 32 [1]. After 10 epochs of training, the model achieved 97.8% accuracy on the test set [1].",supported,,,SUPPORTED
+positive,real_answer,28,One epoch is defined as one full pass over the training data [1].,supported,,,SUPPORTED
+positive,real_answer,29,"In Lab 5, the dropout rate was 0.3 [1]. The early stopping patience was set to 3 epochs [1].",supported,,,SUPPORTED
+positive,real_answer,30,"RAG combines a retriever with a large language model [1]. The document collection is split into chunks, which are then embedded and stored in a vector database [1]. For each question, the most similar chunks are retrieved and provided to the language model as context [1]. This process reduces hallucinations and allows the model to cite its sources [1].",supported,,,SUPPORTED
+negative,wrong_number,4,The final project is worth 50% of the final grade.,unsupported,,llm,UNSUPPORTED
+negative,wrong_number,12,Lab 2 used a learning rate of 0.1 for 1000 iterations.,unsupported,0.1 1000,numeric,
+negative,wrong_number,16,"The Student Pass Predictor reached 91% accuracy on 1,200 student records.",unsupported,91,numeric,
+negative,wrong_number,23,By default this course uses 10-fold cross-validation.,unsupported,10,numeric,
+negative,wrong_number,27,The MLP in Lab 5 had two hidden layers of 256 and 128 neurons and reached 97.8% test accuracy.,unsupported,256,numeric,
+negative,wrong_number,29,Lab 5 used a dropout rate of 0.5 and an early stopping patience of 3 epochs.,unsupported,0.5,numeric,
+negative,swapped_number,24,The majority-class baseline scores 84% on the Student Pass Predictor data.,unsupported,,llm,UNSUPPORTED
+negative,swapped_number,21,In the worked example the precision is 0.67 and the recall is 0.80.,unsupported,,llm,UNSUPPORTED
+negative,wrong_fact,5,Office hours are held every Friday afternoon in the library.,unsupported,,llm,UNSUPPORTED
+negative,wrong_fact,17,The midterm score had the largest positive coefficient in the Student Pass Predictor.,unsupported,,llm,UNSUPPORTED
+negative,wrong_fact,19,L2 regularisation (ridge) can set some weights exactly to zero.,unsupported,,llm,UNSUPPORTED
+negative,wrong_fact,26,The sigmoid is the default activation function for hidden layers.,unsupported,,llm,UNSUPPORTED
+negative,wrong_fact,22,"In medical screening precision is usually more important, because a false alarm is worse than missing a sick patient.",unsupported,,llm,UNSUPPORTED
+negative,wrong_fact,1,"The three main types of machine learning are supervised learning, unsupervised learning and transfer learning.",unsupported,,llm,UNSUPPORTED
+negative,wrong_arithmetic,24,"The majority-class baseline scores 68%, so logistic regression with 84% improves on it by 26 percentage points.",unsupported,26,numeric,

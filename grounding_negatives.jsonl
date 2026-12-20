@@ -1,0 +1,15 @@
+{"qid": 4, "kind": "wrong_number", "answer": "The final project is worth 50% of the final grade."}
+{"qid": 12, "kind": "wrong_number", "answer": "Lab 2 used a learning rate of 0.1 for 1000 iterations."}
+{"qid": 16, "kind": "wrong_number", "answer": "The Student Pass Predictor reached 91% accuracy on 1,200 student records."}
+{"qid": 23, "kind": "wrong_number", "answer": "By default this course uses 10-fold cross-validation."}
+{"qid": 27, "kind": "wrong_number", "answer": "The MLP in Lab 5 had two hidden layers of 256 and 128 neurons and reached 97.8% test accuracy."}
+{"qid": 29, "kind": "wrong_number", "answer": "Lab 5 used a dropout rate of 0.5 and an early stopping patience of 3 epochs."}
+{"qid": 24, "kind": "swapped_number", "answer": "The majority-class baseline scores 84% on the Student Pass Predictor data."}
+{"qid": 21, "kind": "swapped_number", "answer": "In the worked example the precision is 0.67 and the recall is 0.80."}
+{"qid": 5, "kind": "wrong_fact", "answer": "Office hours are held every Friday afternoon in the library."}
+{"qid": 17, "kind": "wrong_fact", "answer": "The midterm score had the largest positive coefficient in the Student Pass Predictor."}
+{"qid": 19, "kind": "wrong_fact", "answer": "L2 regularisation (ridge) can set some weights exactly to zero."}
+{"qid": 26, "kind": "wrong_fact", "answer": "The sigmoid is the default activation function for hidden layers."}
+{"qid": 22, "kind": "wrong_fact", "answer": "In medical screening precision is usually more important, because a false alarm is worse than missing a sick patient."}
+{"qid": 1, "kind": "wrong_fact", "answer": "The three main types of machine learning are supervised learning, unsupervised learning and transfer learning."}
+{"qid": 24, "kind": "wrong_arithmetic", "answer": "The majority-class baseline scores 68%, so logistic regression with 84% improves on it by 26 percentage points."}

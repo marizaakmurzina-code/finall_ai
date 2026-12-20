@@ -1,0 +1,14 @@
+# Evaluation run `retrieval_multilingual_ru-5lectures_20261215_1210`
+
+- Questions: 12 (7 course-specific, 5 general) from `questions_ru.jsonl`
+- Embeddings: `multilingual`, chunk size 400, overlap 80, top-k 4
+- LLM: not used (retrieval-only run)
+- Judge: not used
+
+## Retrieval (is the gold page among the retrieved chunks?)
+
+| Metric | All | Course-specific | General |
+|---|---|---|---|
+| hit@1 | 83.3% | 85.7% | 80.0% |
+| hit@4 | 100.0% | 100.0% | 100.0% |
+| MRR | 0.917 | | |

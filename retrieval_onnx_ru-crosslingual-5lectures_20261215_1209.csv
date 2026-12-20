@@ -1,0 +1,11 @@
+id,type,question,gold,hit@1,hit@4,mrr,top1
+203,course,Какое разбиение на обучающую и тестовую выборки и какой random_state используются в лабораторных этого курса?,lecture01_intro_ml.pdf p.2,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 1"
+204,course,Сколько процентов итоговой оценки составляет финальный проект?,lecture01_intro_ml.pdf p.3,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 1"
+205,course,Когда и где проходят консультации (office hours)?,lecture01_intro_ml.pdf p.3,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 1"
+211,general,"Что произойдёт, если скорость обучения в градиентном спуске слишком большая?",lecture02_linear_models.pdf p.2,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 3"
+212,course,Какая скорость обучения и сколько итераций использовались в лабораторной работе 2?,lecture02_linear_models.pdf p.2,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 2"
+216,course,Какой точности достиг Student Pass Predictor и сколько записей в данных?,lecture02_linear_models.pdf p.3,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 3"
+219,general,Какой вид регуляризации может обнулять веса?,lecture03_model_evaluation.pdf p.1,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 1"
+220,general,Как вычисляется полнота (recall)?,lecture03_model_evaluation.pdf p.2,False,True,0.25,"lecture05_clustering_trees_ru.pdf, p. 3"
+226,general,Какая функция активации используется по умолчанию в скрытых слоях?,lecture04_neural_networks.pdf p.1,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 1"
+229,course,Какой dropout и какое терпение ранней остановки были в лабораторной работе 5?,lecture04_neural_networks.pdf p.3,False,False,0.0,"lecture05_clustering_trees_ru.pdf, p. 2"

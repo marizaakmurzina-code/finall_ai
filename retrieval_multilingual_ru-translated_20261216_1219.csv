@@ -1,0 +1,13 @@
+id,type,question,gold,hit@1,hit@8,mrr,top1,context_has_keyfacts
+101,general,К какому типу машинного обучения относится кластеризация?,lecture05_clustering_trees_ru.pdf p.1,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 1",True
+102,general,Как работает алгоритм k-средних?,lecture05_clustering_trees_ru.pdf p.1,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 1",True
+103,general,Как подбирают число кластеров k?,lecture05_clustering_trees_ru.pdf p.1,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 1",True
+104,general,Зачем стандартизировать признаки перед кластеризацией?,lecture05_clustering_trees_ru.pdf p.1,False,True,0.5,"lecture05_clustering_trees_ru.pdf, p. 2",True
+105,course,Сколько анкет студентов использовали в лабораторной работе 6 и по каким признакам?,lecture05_clustering_trees_ru.pdf p.2,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 2",True
+106,course,Какое оптимальное число кластеров получилось в лабораторной работе 6?,lecture05_clustering_trees_ru.pdf p.2,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 2",True
+107,course,Чему был равен коэффициент силуэта в лабораторной работе 6?,lecture05_clustering_trees_ru.pdf p.2,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 2",True
+108,course,Как назвали самый большой кластер и сколько в нём студентов?,lecture05_clustering_trees_ru.pdf p.2,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 2",True
+109,course,До какого срока нужно сдать отчёт по лабораторной работе 6?,lecture05_clustering_trees_ru.pdf p.2,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 2",True
+110,general,Какие критерии используют для выбора разбиения в дереве решений?,lecture05_clustering_trees_ru.pdf p.3,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 3",True
+111,course,Какую максимальную глубину дерева мы используем в курсе?,lecture05_clustering_trees_ru.pdf p.3,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 3",True
+112,course,Какую точность показал случайный лес в лабораторной работе 7 и сколько в нём деревьев?,lecture05_clustering_trees_ru.pdf p.3,True,True,1.0,"lecture05_clustering_trees_ru.pdf, p. 3",True
