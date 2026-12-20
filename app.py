@@ -10,6 +10,7 @@ import streamlit as st
 
 from study_assistant import build_assistant, get_settings
 from study_assistant.feedback import explain_mistakes, find_mistakes, review_plan
+from study_assistant.llm import DailyLimitReached
 from study_assistant.quiz import QuizParseError, generate_quiz
 from study_assistant.summary import SummaryError, summarize
 
@@ -18,6 +19,19 @@ SAMPLE_DIRS = [DATA_DIR / "sample_lectures", DATA_DIR / "sample_lectures_ru", DA
 LANGUAGES = {"As in the lecture": None, "English": "English", "Русский": "Russian", "Қазақша": "Kazakh"}
 
 st.set_page_config(page_title="AI Study Assistant", page_icon="📚", layout="wide")
+
+
+def error_text(prefix: str, exc: Exception) -> str:
+    """Short, readable message for LLM errors instead of the raw API response."""
+    from openai import RateLimitError
+
+    if isinstance(exc, DailyLimitReached):
+        when = f"in {exc.retry_after}" if exc.retry_after else "later"
+        return (f"Daily request limit for model {exc.model} is used up. "
+                f"Try again {when} or set another model in LLM_MODEL.")
+    if isinstance(exc, RateLimitError):
+        return "Too many requests to the model right now. Please wait a minute and try again."
+    return f"{prefix}: {exc}"
 
 
 @st.cache_resource
@@ -110,7 +124,7 @@ with tab_ask:
             try:
                 answer = assistant.ask(question, source=scope_source)
             except Exception as exc:  # show API errors instead of crashing the app
-                st.error(f"LLM error: {exc}")
+                st.error(error_text("LLM error", exc))
                 answer = None
         if answer:
             st.session_state.history.append((question, answer))
@@ -134,7 +148,7 @@ with tab_quiz:
                 for key in [k for k in st.session_state if str(k).startswith("q") and str(k)[1:].isdigit()]:
                     del st.session_state[key]  # answers of the previous quiz
             except (QuizParseError, Exception) as exc:
-                st.error(f"Could not generate quiz: {exc}")
+                st.error(error_text("Could not generate quiz", exc))
 
     quiz = st.session_state.get("quiz")
     if quiz:
@@ -167,7 +181,7 @@ with tab_quiz:
                             st.session_state.quiz_explanations = explain_mistakes(
                                 assistant.llm, mistakes, assistant.store, LANGUAGES[quiz_lang])
                         except Exception as exc:
-                            st.error(f"LLM error: {exc}")
+                            st.error(error_text("LLM error", exc))
                 explanations = st.session_state.get("quiz_explanations")
                 if explanations is not None:
                     for m in mistakes:
@@ -197,7 +211,7 @@ with tab_notes:
                 try:
                     notes[key] = summarize(assistant.store, assistant.llm, note_file, LANGUAGES[note_lang])
                 except (SummaryError, Exception) as exc:
-                    st.error(f"Could not make notes: {exc}")
+                    st.error(error_text("Could not make notes", exc))
         summary = notes.get(key)
         if summary:
             st.markdown(summary.markdown())
