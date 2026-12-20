@@ -1,0 +1,19 @@
+sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 chunks=18 size=400 overlap=80 threshold=0.65 SHA256=208a90e08363a25566a8f88af513d8249d5266e821dec8859326f8c2dd5ec2d1
+1 rank=2 first=01_ai.pdf, p. 2 d=0.3363 kept=8 facts=1.0
+2 rank=3 first=02_ml.pdf, p. 3 d=0.2109 kept=8 facts=1.0
+3 rank=1 first=01_ai.pdf, p. 2 d=0.2655 kept=8 facts=1.0
+4 rank=5 first=02_ml.pdf, p. 3 d=0.0919 kept=6 facts=1.0
+5 rank=6 first=02_ml.pdf, p. 3 d=0.1216 kept=8 facts=1.0
+6 rank=2 first=02_ml.pdf, p. 3 d=0.4198 kept=8 facts=1.0
+7 rank=2 first=02_ml.pdf, p. 3 d=0.3013 kept=8 facts=1.0
+8 rank=7 first=02_ml.pdf, p. 1 d=0.3253 kept=8 facts=0.0
+9 rank=2 first=02_ml.pdf, p. 3 d=0.1171 kept=7 facts=1.0
+10 rank=1 first=02_ml.pdf, p. 3 d=0.1457 kept=8 facts=0.0
+11 rank=1 first=03_nn.pdf, p. 1 d=0.2440 kept=8 facts=1.0
+12 rank=8 first=02_ml.pdf, p. 3 d=0.2852 kept=8 facts=1.0
+13 rank=5 first=02_ml.pdf, p. 2 d=0.6938 kept=0 facts=0.0
+14 rank=8 first=02_ml.pdf, p. 3 d=0.3426 kept=8 facts=1.0
+15 rank=None first=02_ml.pdf, p. 3 d=0.1136 kept=6 facts=0.0
+direct n=7 hit1=3 hit8=7 MRR=0.620408
+paraphrased n=8 hit1=0 hit8=7 MRR=0.243750
+all n=15 hit1=3 hit8=14 MRR=0.419524

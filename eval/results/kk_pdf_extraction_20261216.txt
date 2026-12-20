@@ -1,0 +1,11 @@
+01_ai.pdf p.1 OK | questions [1, 2]
+01_ai.pdf p.2 OK | questions [3, 4]
+01_ai.pdf p.3 OK | questions [5]
+02_ml.pdf p.1 OK | questions [6, 7]
+02_ml.pdf p.2 OK | questions [8, 9]
+02_ml.pdf p.3 OK | questions [10]
+03_nn.pdf p.1 OK | questions [11, 12]
+03_nn.pdf p.2 OK | questions [13, 14]
+03_nn.pdf p.3 OK | questions [15]
+Alphabet OK | Әә Ғғ Ққ Ңң Өө Ұұ Үү Һһ Іі
+Key facts on cited pages OK | 15 questions
