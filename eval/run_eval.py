@@ -27,7 +27,7 @@ from study_assistant.embeddings import get_embedder  # noqa: E402
 from study_assistant.evaluation import (  # noqa: E402
     citation_scores, key_fact_recall, load_questions, parse_judgement, retrieval_rank)
 from study_assistant.llm import OpenAICompatibleLLM  # noqa: E402
-from study_assistant.rag import StudyAssistant  # noqa: E402
+from study_assistant.rag import StudyAssistant, detect_language  # noqa: E402
 from study_assistant.vector_store import VectorStore  # noqa: E402
 
 CORPUS = ROOT / "data" / "sample_lectures"
@@ -68,6 +68,8 @@ def main() -> None:
                     help="with --retrieval-only: still use the LLM to translate cross-language questions")
     ap.add_argument("--translation-cache", default=None,
                     help="JSON file with question translations from an earlier run (read and updated); saves API calls")
+    ap.add_argument("--translator-model", default=None,
+                    help="model for question translations (default: LLM_MODEL); another model saves the answer model's quota")
     ap.add_argument("--embedding", default=None, help="override EMBEDDING_BACKEND (multilingual|onnx|hash)")
     args = ap.parse_args()
 
@@ -86,9 +88,14 @@ def main() -> None:
         settings.query_translation = "off"
     translator = llm or (OpenAICompatibleLLM(settings) if args.with_translation else None)
     assistant = StudyAssistant(store, translator, settings)
+    if translator and args.translator_model:
+        assistant.translator = OpenAICompatibleLLM(settings)
+        assistant.translator.model = args.translator_model
     cache = Path(args.translation_cache) if args.translation_cache else None
     if cache and cache.exists():
-        assistant._translations.update(json.loads(cache.read_text(encoding="utf-8")))
+        for q, t in json.loads(cache.read_text(encoding="utf-8")).items():
+            # old caches (16 Dec) hold one translation per question as a plain string
+            assistant._translations[q] = t if isinstance(t, dict) else {detect_language(t): t}
     for folder in args.corpus:
         for pdf in sorted(Path(folder).glob("*.pdf")):
             assistant.ingest_file(pdf)
@@ -155,6 +162,7 @@ def main() -> None:
              f"- LLM: `{settings.llm_model}`" if llm else (
                  f"- LLM: `{settings.llm_model}`, used only to translate cross-language questions before the search"
                  if translator else "- LLM: not used (retrieval-only run)"),
+             f"- Translations by: `{assistant.translator.model}`" if assistant.translator else "",
              f"- Query translation: {settings.query_translation}"
              + (f" (translations reused from `{cache.name}` where present)" if cache else ""),
              f"- Judge: `{judge.model}`" if judge else "- Judge: not used", "",

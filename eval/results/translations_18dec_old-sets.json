@@ -1,0 +1,191 @@
+{
+ "Что такое переобучение и как с ним бороться?": {
+  "en": "What is overfitting and how can it be mitigated?"
+ },
+ "Как работает обратное распространение ошибки?": {
+  "en": "How does error backpropagation work?"
+ },
+ "Чем отличается обучение с учителем от обучения без учителя?": {
+  "en": "What is the difference between supervised learning and unsupervised learning?"
+ },
+ "Что такое регуляризация и какие виды бывают?": {
+  "en": "What is regularization and what types of regularization exist?"
+ },
+ "Зачем нужна функция активации в нейронной сети?": {
+  "en": "Why is an activation function needed in a neural network?"
+ },
+ "Что такое перекрёстная проверка и как она устроена?": {
+  "en": "What is cross‑validation and how does it work?"
+ },
+ "Почему нельзя оценивать модель на тех же данных, на которых она обучалась?": {
+  "en": "Why can't we evaluate a model on the same data it was trained on?"
+ },
+ "Что такое исключение нейронов (дропаут) и зачем оно применяется?": {
+  "en": "What is dropout of neurons and why is it used?"
+ },
+ "Что такое смещение и разброс модели?": {
+  "en": "What are bias and variance of a model?"
+ },
+ "Что такое векторное представление текста и как сравнивают такие представления?": {
+  "en": "What is a vector representation of text and how are such representations compared?"
+ },
+ "Почему точность (accuracy) плохо подходит для несбалансированных данных?": {
+  "en": "Why is accuracy a poor metric for imbalanced data?"
+ },
+ "Чем стохастический градиентный спуск отличается от обычного?": {
+  "en": "How does stochastic gradient descent differ from standard gradient descent?"
+ },
+ "К какому типу машинного обучения относится кластеризация?": {
+  "ru": "К какому типу машинного обучения относится кластеризация?"
+ },
+ "До какого срока нужно сдать отчёт по лабораторной работе 6?": {
+  "en": "By what deadline must the Lab 6 report be submitted?"
+ },
+ "Какое разбиение на обучающую и тестовую выборки и какой random_state используются в лабораторных этого курса?": {
+  "en": "What training and test split and which random_state are used in the labs of this course?"
+ },
+ "Сколько процентов итоговой оценки составляет финальный проект?": {
+  "en": "What percentage of the final grade does the final project constitute?"
+ },
+ "Когда и где проходят консультации (office hours)?": {
+  "en": "When and where are office hours held?"
+ },
+ "Что произойдёт, если скорость обучения в градиентном спуске слишком большая?": {
+  "en": "What happens if the learning rate in gradient descent is too large?"
+ },
+ "Какая скорость обучения и сколько итераций использовались в лабораторной работе 2?": {
+  "en": "What learning rate and how many iterations were used in Lab 2?"
+ },
+ "Какой точности достиг Student Pass Predictor и сколько записей в данных?": {
+  "en": "What accuracy did the Student Pass Predictor achieve, and how many records are in the dataset?"
+ },
+ "Какой вид регуляризации может обнулять веса?": {
+  "en": "Which type of regularization can set weights exactly to zero?"
+ },
+ "Как вычисляется полнота (recall)?": {
+  "en": "How is recall computed?"
+ },
+ "Какая функция активации используется по умолчанию в скрытых слоях?": {
+  "en": "Which activation function is used by default in hidden layers?"
+ },
+ "How much does the final project count towards the final grade?": {
+  "ru": "Какой вес имеет финальный проект в итоговой оценке?"
+ },
+ "What learning rate and number of iterations were used in Lab 2?": {
+  "ru": "Какой шаг обучения и количество итераций использовались в лабораторной работе 2?"
+ },
+ "What is one epoch?": {
+  "ru": "Что такое одна эпоха?"
+ },
+ "What are the three main types of machine learning?": {
+  "ru": "Какие три основных вида машинного обучения?"
+ },
+ "What is the difference between regression and classification?": {
+  "ru": "В чём разница между регрессией и классификацией?"
+ },
+ "What train/test split and random_state are used in the labs of this course?": {
+  "ru": "Какое разделение обучающей и тестовой выборки и значение random_state применяются в лабораторных работах этого курса?"
+ },
+ "When and where are the office hours held?": {
+  "ru": "Когда и где проходят часы приёма?"
+ },
+ "What is the late submission policy for labs?": {
+  "ru": "Какова политика по сдаче лабораторных работ с опозданием?"
+ },
+ "Why should the test set be used only once, at the very end?": {
+  "ru": "Почему тестовый набор следует использовать только один раз, в самом конце?"
+ },
+ "Which loss function does linear regression minimise?": {
+  "ru": "Какую функцию потерь минимизирует линейная регрессия?"
+ },
+ "Why does the normal equation become slow with many features?": {
+  "ru": "Почему решение нормального уравнения становится медленным при большом количестве признаков?"
+ },
+ "What does an R squared of 0 mean?": {
+  "ru": "Что означает коэффициент детерминации R^2, равный 0?"
+ },
+ "What happens if the learning rate in gradient descent is too large?": {
+  "ru": "Что происходит, если скорость обучения в градиентном спуске слишком велика?"
+ },
+ "What was the final training MSE in Lab 2?": {
+  "ru": "Какова была финальная средняя квадратичная ошибка обучения в лабораторной работе 2?"
+ },
+ "Why were features standardised before gradient descent?": {
+  "ru": "Почему признаки стандартизировались до градиентного спуска?"
+ },
+ "Which function does logistic regression use to turn a score into a probability?": {
+  "ru": "Какую функцию использует логистическая регрессия для преобразования оценки в вероятность?"
+ },
+ "What accuracy did the Student Pass Predictor reach and how many records did it use?": {
+  "ru": "Какую точность достиг Student Pass Predictor и сколько записей использовалось?"
+ },
+ "Which feature had the largest positive coefficient in the Student Pass Predictor?": {
+  "ru": "Какой признак имел самый большой положительный коэффициент в предикторе успешности студентов?"
+ },
+ "What is the difference between overfitting and underfitting?": {
+  "ru": "В чем разница между переобучением и недообучением?"
+ },
+ "Which type of regularisation can set weights exactly to zero?": {
+  "ru": "Какой тип регуляризации может приводить к нулевым весам?"
+ },
+ "How is recall calculated?": {
+  "ru": "Как рассчитывается полнота?"
+ },
+ "In the lecture's worked example with TP=40, FP=10 and FN=20, what are precision, recall and F1?": {
+  "ru": "В разборе примера лекции с TP=40, FP=10 и FN=20, каковы точность, полнота и F1-меры?"
+ },
+ "Why is recall usually more important in medical screening?": {
+  "ru": "Почему в медицинском скрининге обычно важнее показатель полноты?"
+ },
+ "How many folds of cross-validation does this course use by default?": {
+  "ru": "Сколько разов кросс‑валидации по умолчанию используется в этом курсе?"
+ },
+ "What accuracy does the majority-class baseline get on the Student Pass Predictor data?": {
+  "ru": "Какую точность получает базовый метод большинства классов на данных Student Pass Predictor?"
+ },
+ "Why can a single perceptron not learn XOR?": {
+  "ru": "Почему один перцептрон не может распознать функцию XOR?"
+ },
+ "Which activation function is the default choice for hidden layers?": {
+  "ru": "Какая активационная функция является стандартным выбором для скрытых слоев?"
+ },
+ "Describe the MLP architecture used in Lab 5 and its test accuracy.": {
+  "ru": "Опишите архитектуру многослойного перцептрона, использованного в лабораторной работе 5, и её точность на тестовом наборе."
+ },
+ "What dropout rate and early stopping patience were used in Lab 5?": {
+  "ru": "Какой коэффициент dropout и сколько эпох ожидания (patience) использовалось в лабораторной работе 5?"
+ },
+ "How does retrieval-augmented generation (RAG) work?": {
+  "ru": "Как работает генерация с дополнением из поиска (RAG)?"
+ },
+ "Как работает алгоритм k-средних?": {
+  "en": "How does the k-means algorithm work?"
+ },
+ "Как подбирают число кластеров k?": {
+  "en": "How is the number of clusters k selected?"
+ },
+ "Зачем стандартизировать признаки перед кластеризацией?": {
+  "en": "Why standardize features before clustering?"
+ },
+ "Сколько анкет студентов использовали в лабораторной работе 6 и по каким признакам?": {
+  "en": "How many student questionnaires were used in laboratory work 6, and by what criteria?"
+ },
+ "Какое оптимальное число кластеров получилось в лабораторной работе 6?": {
+  "en": "What was the optimal number of clusters obtained in Lab 6?"
+ },
+ "Чему был равен коэффициент силуэта в лабораторной работе 6?": {
+  "en": "What was the silhouette coefficient in Lab 6?"
+ },
+ "Как назвали самый большой кластер и сколько в нём студентов?": {
+  "en": "What was the name of the largest cluster and how many students are in it?"
+ },
+ "Какие критерии используют для выбора разбиения в дереве решений?": {
+  "en": "What criteria are used for selecting splits in a decision tree?"
+ },
+ "Какую максимальную глубину дерева мы используем в курсе?": {
+  "en": "What maximum depth of the tree do we use in the course?"
+ },
+ "Какую точность показал случайный лес в лабораторной работе 7 и сколько в нём деревьев?": {
+  "en": "What accuracy did the random forest achieve in Lab 7, and how many trees did it contain?"
+ }
+}

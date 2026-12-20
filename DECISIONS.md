@@ -89,6 +89,68 @@ query) before cross-language ones: gold page first 10/12, in top 8 12/12 (before
 same-language sets did not get worse (English gold page first 27/30 as before, Russian 11/12, was 10/12);
 on the older cross-language set it is 8/10 instead of 9/10, with the gold page still in the top 8 for all. `QUERY_TRANSLATION=off` switches it off.
 
+**D19. Detect the language, not the script, and translate into every language of the indexed files (18 Dec).**
+D18 only fired when most of the top 3 matches were in the other *script*. Kazakh and Russian are both
+Cyrillic, so a Kazakh question was never translated, and the Kazakh lecture came first whatever the question
+was about (W18). Now: the language is told by letters (Kazakh has ә ғ қ ң ө ұ ү һ і, which Russian never
+uses); if any file in scope is in another language than the question, **one** LLM call returns JSON with the
+question in all those languages; each chunk is ranked by its distance to the version of the question in the
+chunk's own language, same-language matches first (as in D18). Measured with all 6 lectures indexed (4 English,
+1 Russian, 1 Kazakh), retrieval before → after: 19 Kazakh questions, gold page in the top 8 18/19 → 19/19,
+key facts in the text shown to the LLM 13/19 → 15/19; 6 Russian/English questions about the Kazakh lecture
+5/6 → 6/6 and 2/6 → 4/6. 10 English questions about the Russian lecture already worked without translation
+(10/10 gold page first; with translation 9/10 first, 10/10 in the top 8). Alternatives tried on the same
+translations without new API calls: smallest distance over all versions, and reciprocal rank fusion. Fusion
+was better for Kazakh (gold page first 13/19, key facts 17/19) but worse for English (24/30 first, key facts
+28/30), so the D18 ranking stayed. **Price:** with lectures in two languages every question now costs one
+extra call (D18: only when the top matches were in the other language), and on our English set with the
+Russian lecture also indexed the gold page is first for 25/30 instead of 27/30 (still 30/30 in the top 8, key
+facts 29/30 as before): for "random_state" and "Lab 5" the Russian lecture has a very similar sentence.
+
+**D20. OCR with Tesseract, only for pages without a text layer.** Alternatives: a vision LLM (no vision model
+on our Groq key, would spend the daily quota and send page images to an API), EasyOCR (pulls in PyTorch,
+about 1 GB), PaddleOCR/RapidOCR (we did not check their Kazakh support). Tesseract has official Russian,
+Kazakh and English models, runs offline, and `pytesseract` + `pypdfium2` are small pip packages. Price: the
+Tesseract program is a separate install (`brew install tesseract tesseract-lang`); without it the app says so
+and indexes the pages that have text. A page goes to OCR if it has fewer than 30 characters of text, so a
+slide with a title in text and the content as a picture is still not read (README, Limitations).
+
+**D21. Quiz topics use the same search as questions, and one lecture per topic quiz.** A topic in another
+language than the lecture ("градиентный спуск" over English slides) is translated like a question (D19).
+Translation alone helped little: on 14 topics (11 in another language than their lecture) excerpts from the
+right lecture went from 35/47 to 38/52, because loosely related excerpts of other lectures still passed the
+threshold (in an earlier run with other translations 40/51). So when no file is chosen, the quiz now comes
+only from the file of the best match: 46/48 excerpts from the right lecture, 13 of 14 topics with only the
+right lecture (before: 5), and the one topic with nothing found ("кездейсоқ орман", Kazakh for "random
+forest") now finds the Russian lecture. Quizzes generated for 4 Russian topics over the English lectures:
+3 of 4 entirely from the right lecture, all 12 keys confirmed by the solver; the miss is "обратное
+распространение ошибки" (backpropagation), whose right passage is at the threshold even in English (same
+cause as in D18). The quiz language is a separate choice (as the lecture / English / Russian / Kazakh).
+
+**D22. Lecture notes: pages with markers in, JSON points with page numbers out, then the numeric check.**
+The lecture is sent page by page as `[p. N]`; long lectures are split into parts of about 6000 characters and
+the points of the parts are joined, without a second "summary of the summary" call, so every point keeps
+the page it came from and the quota is spent once. In code: a page that is not in the file is dropped from the
+point, and every number must be on the cited page (grounding.py), otherwise the point is shown with a
+warning. The reply format is plain lines `[p. N] point`, not JSON (W22), and notes get 2500 output tokens
+instead of 900 (W23). Measured on 9 notes (6 lectures in their language, plus Russian notes of an English
+lecture and Kazakh notes of another): 8 of 9 produced, 41 points, all cite an existing page; the independent
+checker (another model) confirmed 39/41, the 2 others were points cut off by the token limit; it caught all
+7 statements with a wrong number that we planted as a control; 63 of 78 facts our evaluation questions ask
+about appear in the notes. The numeric check raised 2 false alarms ("teams of 2 or 3", the page says "two
+or three"). After raising the limit the two lectures that had failed or been cut off were run again (`summary-recheck_20261218_1250`, code checks only, the checker's quota was used up): 6 complete points each, all with an existing page and their numbers on it.
+
+**D23. Quiz feedback in two steps: free "what to review", LLM explanation only on request.** After checking,
+the app groups the wrong answers by source page (most mistakes first) and shows the page text; this costs
+nothing. The button "Explain my mistakes" makes one call for all mistakes and explains, from the source page
+only, why the chosen option is wrong. Automatic explanations would spend a call on every check, also when the
+student only wants the score. Measured on the 17 quiz questions with a confirmed key from our quiz
+evaluation, a simulated student choosing a wrong option each time: "what to review" pointed to the source page
+17/17; explanations returned 17/17 (13/17 in the first run, when one broken JSON reply lost a whole lecture,
+so a broken reply is now asked once more); the independent checker marked 17/17 correct and supported by the
+page; all 17 were in the language of the question. We did not plant wrong explanations as a control here, so
+the checker may be lenient; for the lecture notes the same checker model caught all planted errors.
+
 **D11. Offline hashing embedder for tests.** Tests must run without internet and API keys. It is much weaker
 (hit@1 70% vs 96.7% for MiniLM), which also gave us a second row for the retrieval comparison.
 
@@ -182,6 +244,40 @@ questions without shared tokens gave 7/12 for the same code. Lesson: a test set 
 feature tests what the author already expects; one real user question found more than 10 of our own. The
 same Mac run also found three setup problems that no test could show: a white page in Safari 17, `pip`
 installing into another Python, and the embedding model stored in a temp folder (README now covers all three).
+
+**W18. The cross-language fix of 16 Dec did not cover Kazakh at all (18 Dec).** D18 compared scripts
+(Cyrillic vs Latin). A Kazakh question is Cyrillic like the Russian lecture and like the Kazakh lecture, so it
+was never translated, and the multilingual model, weak in Kazakh, put the Kazakh lecture first for almost any
+Kazakh question: of 12 Kazakh questions about the Russian and English lectures only 2 had the gold page first,
+and 5 of 7 Kazakh questions about English lectures had the Kazakh lecture on top. Found by writing the first
+Kazakh test set (`eval/questions_kk.jsonl`) and running it before changing any code. Fixed in D19.
+
+**W19. The agent's first scanned test files were too easy.** The first "scans" (150 dpi, light noise) gave
+a character error rate of 0.5–1.1% and the same retrieval as the original PDFs, which would have let us
+write "OCR works". A real phone photo is worse, so a second "rough" set was made (100 dpi, blur, 2°, strong
+JPEG): 33–74% character errors, Kazakh worst, and the gold page in the top 8 for 32 of 36 questions instead
+of 35 (README, Evaluation 8). Both are reported.
+
+**W20. A reused translation cache was read wrongly.** To save quota, the agent converted the 16 Dec cache
+(one translation per question) to the new format and labelled every entry "English". But the cache also held
+Russian translations of English questions (`"What is one epoch?" → "Что такое одна эпоха?"`), which then
+were searched as if they were English. Seen while comparing per-question results; the loader now detects the
+language of each cached translation, and the run was repeated (same totals, 25/30 gold page first).
+
+**W21. A made-up wrong number passed the numeric check.** In a UI test the agent used "the final project is
+45%" (the lecture says 40%) and expected a warning. None came: 45 = 15 + 30, both on the page ("15:00",
+"30%"), and the check accepts sums and differences (D16/W13). The test now uses 77%; the weakness was
+already listed in README, Limitations, and this is a concrete example of it.
+
+**W22. JSON was the wrong format for lecture notes.** The agent copied the quiz design (JSON + validation) for
+the notes. In the first evaluation 4 of 9 notes failed twice with broken JSON: the points are long sentences
+with quotes and formulas inside. Notes are now plain lines `[p. N] point`, which a reply can hardly break; in
+the repeated run no reply was unparseable for this reason.
+
+**W23. The token limit cut off notes, and the reason was hidden.** One lecture got an empty reply twice, and
+two notes ended in the middle of a point ("Strat"). `gpt-oss-120b` is a reasoning model: its hidden reasoning
+counts against `max_tokens`, and 900 (set in W13 for short answers) was not enough for 5–8 points. Notes now
+use 2500. Re-run of the two affected lectures: 6 complete points each.
 
 **Note on the result.** RAG reached 100% on our 30 questions. We treat this as a sign that the test set is
 easy (short, clean corpus), not as proof that the app is perfect; a harder test set with longer real lectures
